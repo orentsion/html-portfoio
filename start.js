@@ -89,9 +89,15 @@ function startGame()
    else
    {
          if(quizType * 1 > 6)
+         {
+                fileName = './assets/Pkid_Hashuma.txt';
                 gameNameStr = "שאלון ידע כללי - כניסה חופשית" + '\n';
+         }
          else
+         {
+                fileName = './assets/Pkid_Hashuma.txt';
                 gameNameStr = "שאלון ארץ עיר - כניסה חופשית" + '\n';
+         }
 
    }
   
