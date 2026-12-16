@@ -64,6 +64,10 @@ function retrievePlayersInfo()
         numOfShortQuests = 40;
         break;
 
+        case '4':
+        numOfShortQuests = 40;
+        break;
+
     }
 
 

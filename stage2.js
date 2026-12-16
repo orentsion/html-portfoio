@@ -27,6 +27,7 @@ var playersAfterIT = [0,0,0,0];
 var playersNetProfit = [0,0,0,0];
 
 var gameType;
+var quizType;
 var selary;
 var currency;
 var questsVar;
@@ -264,8 +265,46 @@ function fetchData()
 
 
 
+function readRandomLineFromfile()
+{
+
+  var baseStep = 50;  
+
+  if(shortQuestCounter <= 1)
+  {
+     curShortQuest = Math.floor(Math.random() * myLines.length) + questsVar;
+     stepSize = baseStep + Math.floor(Math.random() * 20);
+  }
+
+   var counter = 0;
+
+   while(counter++ < 1000)
+   {
+
+     curShortQuest = curShortQuest  + stepSize + counter;
+     curShortQuest = curShortQuest % myLines.length;
+    
+    
+     var newLine = myLines[curShortQuest];
+
+     var curId = readItemFromLine(0, newLine);
+
+     if(!checkQuestId(curId))
+         {
+          shortQuestsIdArr.push(curId);
+          return newLine;
+         }    
+ 
+   }
+
+}
 
 
+
+
+
+
+/*
 function readRandomLineFromfile()
 {
 
@@ -298,7 +337,7 @@ function readRandomLineFromfile()
    }
 
 }
-
+*/
 
 
 
@@ -430,7 +469,22 @@ function displayNewShortQuestion()
       document.querySelector("#continue").disabled = true;
 
    }
-      
+
+
+   if(shortQuestCounter > numOfShortQuest && quizType != '0')     //date 01/12/2026
+   {
+     
+     var successRate = Math.floor(correctShortQuestCounter / numOfShortQuest * 100);
+     var annonce = 'שאלון ידע כללי - ' + numOfShortQuest + ' הסתיים.' + '\n\n' + 'שיעור ההצלחה שלך הוא ' + successRate + '% .'  ;
+     alert(annonce);
+    
+     document.querySelector("#continue").innerHTML = "חזור להתחלה"; 
+     gameIsOverFlag = true;
+     
+     document.querySelector("#continue").disabled = false;
+     return;
+
+   }      
 
    if(shortQuestCounter > numOfShortQuest && yoetsHamasFlag === false)
    {
@@ -443,7 +497,7 @@ function displayNewShortQuestion()
 
    if(shortQuestCounter > numOfShortQuest && yoetsHamasFlag === true)
    {
-     var annonce = 'שלב "יועץ המס" הסתיים.' + '\n' + 'תם המשחק. מקווים שנהניתם.';
+     var annonce = 'שלב "יועץ המס" הסתיים.  תם המשחק.' + '\n\n' + 'אתם מוזמנים להפעיל משחק חדש או שאלון אישי לנישום.';
      alert(annonce);
      
      setTimeout(function () {finalResults();}, 2000);
@@ -588,7 +642,12 @@ function correctShortAnswer()
    makeSound("cashreg");
     
    correctShortQuestCounter++;
-   updatePlayersProfit(correctShortQuestCounter);
+
+   if(quizType === '0')
+   {
+      updatePlayersProfit(correctShortQuestCounter);
+   }
+
    success = Math.floor(correctShortQuestCounter / shortQuestCounter * 100) + '%';
 
    document.querySelector(".announceDiv").style.backgroundColor = CORRECT_GREEN;      //GREEN background color - correct answer
@@ -609,7 +668,11 @@ function wrongShortAnswer()
 {
    makeSound("wrong");
    
-   updatePlayersProfit(correctShortQuestCounter);   
+   if(quizType === '0')
+   {
+      updatePlayersProfit(correctShortQuestCounter);   
+   }
+
    success = Math.floor(correctShortQuestCounter / shortQuestCounter * 100) + '%';
    
    document.querySelector(".announceDiv").style.backgroundColor = WRONG_RED;      //RED background color - wrong answer
@@ -722,6 +785,120 @@ function updatePlayersProfit(correct)
 }
 
 
+
+function displayQuestionInformation(stage)
+{
+   if(quizType === '0')
+   {
+
+      if(stage === 1)
+      {
+         var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
+         var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
+         var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
+         var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+      }
+      else if(stage === 2)
+      {
+         var player1Info = playersProf[0] + " " + playersAfterIT[0] + " " + currency;
+         var player2Info = playersProf[1] + " " + playersAfterIT[1] + " " + currency;
+         var player3Info = playersProf[2] + " " + playersAfterIT[2] + " " + currency;
+         var player4Info = playersProf[3] + " " + playersAfterIT[3] + " " + currency;
+      }
+      else if(stage === 3)
+      {
+         var player1Info = playersProf[0] + " " + playersNetProfit[0] + " " + currency;
+         var player2Info = playersProf[1] + " " + playersNetProfit[1] + " " + currency;
+         var player3Info = playersProf[2] + " " + playersNetProfit[2] + " " + currency;
+         var player4Info = playersProf[3] + " " + playersNetProfit[3] + " " + currency;
+      }
+
+      document.querySelector("#player1").innerHTML = player1Info;   
+      document.querySelector("#player2").innerHTML = player2Info;   
+      document.querySelector("#player3").innerHTML = player3Info;   
+      document.querySelector("#player4").innerHTML = player4Info; 
+
+   }
+   else
+   {  
+
+      document.querySelector("#player1").style.backgroundColor = "#708871";
+      document.querySelector("#player1").style.color = "#fff";    
+
+      var player1Info = "שאלון אישי לנישום";
+      var player2Info = "";
+      var player3Info = "";
+      var player4Info = "";
+
+      document.querySelector("#player1").innerHTML = player1Info;   
+      document.querySelector("#player2").innerHTML = player2Info;   
+      document.querySelector("#player3").innerHTML = player3Info;   
+      document.querySelector("#player4").innerHTML = player4Info;
+
+    }
+
+
+   if(quizType === '0')
+   {   
+      if(stage === 1 || stage === 2)
+      {
+         document.querySelector("#stage").innerHTML = "פקיד השומה"; 
+         document.querySelector("#profession").innerHTML = playersProf[pkidHashumaPos];
+
+         var id = pkidHashumaPos + 1;
+         var playerId = "#player" + id; 
+         document.querySelector(playerId).style.backgroundColor = MEDAL_GOLD;      //GOLD background color - PKID HASHUMA
+
+      }
+      else if(stage === 3)
+      {
+         document.querySelector("#stage").innerHTML = "יועץ המס"; 
+         document.querySelector("#profession").innerHTML = playersProf[yoetsHamasPos];
+         document.querySelector("#reduction").innerHTML = "זיכוי מס"; 
+
+         var id = yoetsHamasPos + 1;
+         var playerId = "#player" + id;
+         document.querySelector(playerId).style.backgroundColor = MEDAL_SILVER;      //SILVER background color - YOETS HAMAS
+      
+      }
+   }
+   else
+   {
+       
+       document.querySelector("#stageName").innerHTML = "שאלון"; 
+       document.querySelector("#professionName").innerHTML = ""; 
+       document.querySelector("#reduction").innerHTML = ""; 
+     
+       switch(quizType)
+   	{ 
+  
+      	   case '7':
+      	   document.querySelector("#stage").innerHTML = "ידע כללי - 5"; 
+           break;
+
+      	   case '8':
+           document.querySelector("#stage").innerHTML = "ידע כללי - 7";
+           break;
+
+           case '9':
+           document.querySelector("#stage").innerHTML = "ידע כללי - 10";
+           break;
+           
+           case '10':
+           document.querySelector("#stage").innerHTML = "ידע כללי - 20";
+           break;
+
+         } 
+
+   }
+    
+}
+
+
+
+
+
+/*
 function displayQuestionInformation(stage)
 {
 
@@ -775,7 +952,7 @@ function displayQuestionInformation(stage)
    }
     
 }
-
+*/
 
 
 
@@ -1086,30 +1263,64 @@ function checkPosition(type, playersRevArr)
 }
 
 
+
 function buildGameStructure()
 {
-   switch(gameType)
-   {   
-      case '0':
-      numOfShortQuest = 10;
-      break;
+   if(quizType === '0')
+   {
+   	switch(gameType)
+   	{   
+      	   case '0':
+      	   numOfShortQuest = 10;
+           break;
 
-      case '1':
-      numOfShortQuest = 20;
-      break;
+      	   case '1':
+           numOfShortQuest = 20;
+           break;
 
-      case '2':
-      numOfShortQuest = 40;
-      break;
+           case '2':
+           numOfShortQuest = 40;
+           break;
 
-      case '3':
-      numOfShortQuest = 40;
-      break;
-      
+           case '3':
+           numOfShortQuest = 40;
+           break;
+
+           case '4':
+           numOfShortQuest = 40;
+           break;
+ 
+         }
+    }
+    else      
+    {
+        switch(quizType)
+   	{ 
+  
+      	   case '7':
+      	   numOfShortQuest = 5;
+           break;
+
+      	   case '8':
+           numOfShortQuest = 7;
+           break;
+
+           case '9':
+           numOfShortQuest = 10;
+           break;
+
+           case '10':
+           numOfShortQuest = 20;
+           break;
+ 
+         }
    
-   }
-
+    }
+   
 }
+
+
+
 
 
 function retrieveDataFromIndexJSfile()
@@ -1131,6 +1342,7 @@ function retrieveDataFromIndexJSfile()
     playersPoints[3] = localStorage.getItem('points4');
 
     gameType = localStorage.getItem('gameType');
+    quizType = localStorage.getItem('quizType');
     selary = localStorage.getItem('selary');
     currency = localStorage.getItem('currency'); 
     questsVar = localStorage.getItem('questsVar') * 1 ; 
@@ -1158,6 +1370,7 @@ function retrieveDataFromStage2JSfile()
     playersProf.push(player4);
 
     gameType = localStorage.getItem('gameType');
+    quizType = localStorage.getItem('quizType');
     currency = localStorage.getItem('currency'); 
     questsVar = localStorage.getItem('questsVar') * 1;
     var textArr = localStorage.getItem('shortQuestsIdArr');
@@ -1195,7 +1408,9 @@ function covertTextToArray(shortQuestsIdArr, textArr)
 function thirdStage()
 {
 
-  var annonce = 'שלב "פקיד השומה" הסתיים.' + '\n' + 'השלב הבא - "יועץ המס"';
+  //var annonce = 'שלב "פקיד השומה" הסתיים.' + '\n\n' + 'השלב הבא - "יועץ המס."';
+
+  var annonce = 'שלב "פקיד השומה" הסתיים.' + '\n\n' + 'השלב הבא - "יועץ המס" .';
   alert(annonce);
 
 

@@ -1,6 +1,7 @@
 
 
 var gameType;
+var quizType;
 var exposeLevel;
 var selary;
 var currency;
@@ -10,11 +11,15 @@ var userName;
 var startCode;
 var fileName;
 
-var gameTypeText = ["הדגמה - ללא צורך בקוד", "תרגול קצר", "תרגול ארוך", "טורניר - פרק טלוויזיוני"];
 
-var gameStructure = ["פדיון - 12 ש' נבחרות, פ.השומה - 10ש', י.המס - 10ש'", "פדיון - 12 שאלות, פ.השומה - 20 ש', י.המס - 20 ש'", "פדיון - 24 שאלות, פ.השומה - 40 ש', י.המס - 40 ש'", "פדיון - 48 שאלות, פ.השומה - 40 ש', י.המס - 40 ש'"];
+var gameTypeText = ["הדגמה - 180 שאלות נבחרות", "תרגול קצר", "תרגול ארוך", "טורניר - פרק טלוויזיוני (דרוש קוד הפעלה)","טורניר - כולל אנגלית (דרוש קוד הפעלה)"];
 
-var exposeLevelText = ["ללא חשיפה", "אות ראשונה (ארץ עיר הפוך)", "אות אקראית", "דרגה 3", "דרגה 4", "דרגה 5", "דרגה 6", "דרגה 7"];
+var gameStructure = ["פדיון - 12 ש' נבחרות, פ.השומה - 10ש', י.המס - 10ש'", "פדיון - 12 שאלות, פ.השומה - 20 ש', י.המס - 20 ש'", "פדיון - 24 שאלות, פ.השומה - 40 ש', י.המס - 40 ש'", "פדיון - 48 שאלות, פ.השומה - 40 ש', י.המס - 40 ש'","פדיון - 48 שאלות, פ.השומה - 40 ש', י.המס - 40 ש'"];
+
+
+var quizTypeText = ["ארץ עיר - 3 שאלות אקראיות","ארץ עיר - 4 שאלות אקראיות","ארץ עיר - 5 שאלות אקראיות","ארץ עיר - 10 שאלות אקראיות","ארץ עיר - 20 שאלות אקראיות","ארץ עיר - 20 שאלות אקראיות (כולל אנגלית)","ידע כללי - 5 שאלות אקראיות","ידע כללי - 7 שאלות אקראיות","ידע כללי - 10 שאלות אקראיות","ידע כללי - 20 שאלות אקראיות"];
+
+var exposeLevelText = ["ללא חשיפה", "אות ראשונה (ארץ עיר)", "אות אקראית", "דרגה 3", "דרגה 4", "דרגה 5", "דרגה 6", "דרגה 7"];
 var selaryText = ["נקודה = 3", "נקודה = 5", "נקודה = 7", "נקודה = 10"];
 
 var comment = "הערה: על המקלדת להיות במצב אנגלית - אותיות קטנות";
@@ -22,6 +27,9 @@ var comment = "הערה: על המקלדת להיות במצב אנגלית - א
 //main
 
 currency = retRandomizeString(2);
+questsVar = Math.floor(Math.random() * 999);
+document.querySelector("#questsVar").value = questsVar;
+
 handleChange();
 
 //main
@@ -36,50 +44,66 @@ function startGame()
 {
   var gameNameStr;
   
-  if(gameType * 1 > 0)
+  var myMessage = "שם המשתמש או קוד ההפעלה אינם נכונים.\n" + "לקבלת קוד הפעלה נא להתקשר לטלפון 054-6428283 .\n" + 'מחיר קוד הפעלה (לשימוש אישי בלבד): 50 ש"ח .\n';  
+
+  if(quizType === '0')
   {
+  	if(gameType * 1 > 2)
+  	{
         
-        if(userName.length <= 5)
-        {
-            alert('שם המשתמש או קוד ההפעלה אינם נכונים');
-            return; 
-        }
+        	if(userName.length <= 5)
+        	{
+            		alert(myMessage);
+            		return; 
+        	}
 
 
-  	if((checkStartCode1200(userName, startCode) === false) && (checkStartCode3000(userName, startCode) === false))
-        {
-            alert('שם המשתמש או קוד ההפעלה אינם נכונים');
-      	    return;
-        }
+  		if((checkStartCode1200(userName, startCode) === false) && (checkStartCode3000(userName, startCode) === false))
+        	{
+            		alert(myMessage);
+      	    		return;
+        	}
 
 
-        if(checkStartCode3000(userName, startCode) === true)
-        {
-                fileName = './assets/Pkid_Hashuma2.txt';
-                gameNameStr = "אושרה הכניסה ל- פקיד השומה 3000.";
-        }
-        else
-        {
-                fileName = './assets/Pkid_Hashuma1.txt';
-                gameNameStr = "אושרה הכניסה ל- פקיד השומה 1200.";
-        }
+        	if(checkStartCode3000(userName, startCode) === true)
+        	{
+                	
+                	fileName = './assets/Pkid_Hashuma.txt';                  //date 25/11/2026
+                	gameNameStr = "אושרה הכניסה לפקיד השומה - גירסת הטורניר." + '\n' + "מיועד לשימוש כתשתית לפרק שעשועון טלוויזיוני." + '\n';
+        	}
+        	else
+        	{
+                	fileName = './assets/Pkid_Hashuma.txt';
+                        gameNameStr = "אושרה הכניסה לפקיד השומה - גירסת הטורניר." + '\n' + "מיועד לשימוש כתשתית לפרק שעשועון טלוויזיוני." + '\n';
+                	
+        	}
          
-  }
-  else
-  {
-     fileName = './assets/Pkid_Hashuma1.txt';
-     gameNameStr = "משחק הדגמה - כניסה חופשית.";
-  }
+  	}
+  	else
+  	{
+     		fileName = './assets/Pkid_Hashuma.txt';
+     		gameNameStr = "פקיד השומה - כניסה חופשית" + '\n';
+  	}
 
+   }
+   else
+   {
+         if(quizType * 1 > 6)
+                gameNameStr = "שאלון ידע כללי - כניסה חופשית" + '\n';
+         else
+                gameNameStr = "שאלון ארץ עיר - כניסה חופשית" + '\n';
+
+   }
   
-  localStorage.setItem('gameType', gameType); 
+     
+  localStorage.setItem('gameType', gameType);
+  localStorage.setItem('quizType', quizType);
   localStorage.setItem('exposeLevel', exposeLevel); 
   localStorage.setItem('selary', selary); 
   localStorage.setItem('currency', currency);  
   localStorage.setItem('questsVar', questsVar);
   localStorage.setItem('fileName', fileName);
   
- 
   localStorage.setItem('player1', playersInput[0]);
   localStorage.setItem('player2', playersInput[1]);
   localStorage.setItem('player3', playersInput[2]);
@@ -106,6 +130,10 @@ function handleChange()
    gameType = selectedElement.value;
    console.log("Your game: " + gameType);
 
+   var selectedElement = document.getElementById("quizTypeSel");
+   quizType = selectedElement.value;
+   console.log("Your quiz: " + quizType);
+
    selectedElement = document.getElementById("exposeLevelSel");
    exposeLevel = selectedElement.value;
    console.log("Your expose: " + exposeLevel);
@@ -113,6 +141,7 @@ function handleChange()
    selectedElement = document.getElementById("selarySel");
    selary = selectedElement.value;
    console.log("Your selary: " + selary);
+
 
    selectedElement = document.getElementById("questsVar");
    questsVar = selectedElement.value;
@@ -124,6 +153,7 @@ function handleChange()
       questsVar = 0;
 
    console.log("You QuestsVar: " + questsVar);
+
 
    selectedElement = document.getElementById("player1");
    playersInput[0] = selectedElement.value;
@@ -152,15 +182,27 @@ function handleChange()
    startCode = selectedElement.value * 1;
    
 
+  if(quizType === '0')
+  	var typeOfGame = "סוג המשחק: " + gameTypeText[gameType] + "</br>" + "מבנה: " + gameStructure[gameType] + "</br>";
+  else
+        var typeOfGame = "סוג השאלון: " + quizTypeText[quizType - 1] + "</br>" + "</br>";
 
-  var typeOfGame = "סוג המשחק: " + gameTypeText[gameType] + "</br>" + "מבנה: " + gameStructure[gameType] + "</br>";
+  if(quizType === '0')
+        var gameParameters = "דרגת החשיפה: " + exposeLevelText[exposeLevel] + "</br>" + "שכר עבור נקודה: " + selary + " " + currency + "</br>" + "משתנה גיוון שאלות: " + questsVar + "</br>";
+  else if(quizType === '7' || quizType === '8' || quizType === '9' || quizType === '10')
+  	var gameParameters = "דרגת החשיפה: לא רלוונטי" + "</br>" + "שכר עבור נקודה: אין" + "</br>" + "משתנה גיוון שאלות: " + questsVar + "</br>";
+  else
+        var gameParameters = "דרגת החשיפה: " + exposeLevelText[exposeLevel] + "</br>" + "שכר עבור נקודה: אין" + "</br>" + "משתנה גיוון שאלות: " + questsVar + "</br>";
 
-  var gameParameters = "דרגת החשיפה: " + exposeLevelText[exposeLevel] + "</br>" + "שכר עבור נקודה: " + selary + " " + currency + "</br>" + "משתנה גיוון שאלות: " + questsVar + "</br>";
-  
-  var players = "הנישומים (משלחי יד): " + playersInput[0] + ", " + playersInput[1] + ", " + playersInput[2] + ", " + playersInput[3] + "</br>";
+  if(quizType === '0')  
+  	var players = "הנישומים (משלחי יד): " + playersInput[0] + ", " + playersInput[1] + ", " + playersInput[2] + ", " + playersInput[3] + "</br>";
+  else if (quizType === '7' || quizType === '8' || quizType === '9' || quizType === '10')
+        var players = "הנישומים: שאלון ידע כללי לנישום יחיד" + "</br>";
+  else
+        var players = "הנישומים: שאלון ארץ עיר לנישום יחיד" + "</br>";
 
   document.querySelector("#gameInformation").innerHTML = typeOfGame + gameParameters + players + comment;
-
+ 
 }
 
 
@@ -339,6 +381,7 @@ function retRandomizeString(type)
    return randomString;
 
 }
+
 
 
 

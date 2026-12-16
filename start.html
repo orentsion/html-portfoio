@@ -55,42 +55,53 @@
      <hr/>
 
 
-    <div class="container5" dir="rtl">
+    <div class="container9" dir="rtl">
      
-    <label>בחרו משחק</label>
+    <label class="label1">משחק</label>
     <select class="definitions" id="gameTypeSel" onChange="handleChange()">
     <option value="0" selected>הדגמה</option>
     <option value="1">תרגול קצר</option>
     <option value="2">תרגול ארוך</option>
-    <option value="3">טורניר</option>
+    <option value="3">טורניר (קוד הפעלה)</option>
+    <option value="4">טורניר - כולל אנגלית</option>
     </select>
     
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
-    <span></span>
+
+    <label class="label1">שאלון</label>
+    <select class="definitions" id="quizTypeSel" onChange="handleChange()">
+    <option value="0" selected>לפי הגדרות משחק</option>
+    <option value="1">ארץ עיר - 3</option>
+    <option value="2">ארץ עיר - 4</option>
+    <option value="3">ארץ עיר - 5</option>
+    <option value="4">ארץ עיר - 10</option>
+    <option value="5">ארץ עיר - 20</option>
+    <option value="6">ארץ עיר - 20 (כולל אנגלית)</option>
+    <option value="7">ידע כללי - 5</option>
+    <option value="8">ידע כללי - 7</option>
+    <option value="9">ידע כללי - 10</option> 
+    <option value="10">ידע כללי - 20</option> 
+    </select>
+
      
-    <label>בחרו דרגת חשיפה</label>
+    <label class="label1">דרגת חשיפה</label>
     <select class="definitions" id="exposeLevelSel" onChange="handleChange()">
     <option value="0">ללא חשיפה</option>
-    <option value="1">אות ראשונה</option>
-    <option value="2" selected>אות אקראית</option>
+    <option value="1" selected>אות ראשונה</option>
+    <option value="2">אות אקראית</option>
     <option value="3">דרגה 3</option>
     <option value="4">דרגה 4</option>
     <option value="5">דרגה 5</option>
     <option value="6">דרגה 6</option>
     <option value="7">דרגה 7</option>
     </select>    
-    
-     
+      
     </div>
 
 
     <div class="container5">
  
-    <input type="number" class="inputName" min="0" max="999" id="questsVar" dir="rtl" onChange="handleChange()" value="100">בחרו משתנה גיוון שאלות (0-999)</input>
-   
+    <input type="number" class="inputName" min="0" max="999" id="questsVar" dir="rtl" onChange="handleChange()"></input>
+    <label class="label1">משתנה גיוון שאלות</label>
     <span></span>
     <span></span>
     
@@ -101,7 +112,7 @@
     <option value="7">נקודה = 7</option>
     <option value="10">נקודה = 10</option>
     </select>
-    <label>בחרו שכר עבודה</label>
+    <label class="label1">שכר עבודה</label>
       
     </div>
 
@@ -109,16 +120,16 @@
     <div class="container6">
 
         <input type="text" class="inputName" id="player4" dir="rtl" maxlength="10" onChange="handleChange()">
-        <label>נישום ד</label>
+        <label class="label1">נישום ד</label>
 
         <input type="text" class="inputName" id="player3" dir="rtl" maxlength="10" onChange="handleChange()">
-        <label>נישום ג</label>        
+        <label class="label1">נישום ג</label>        
 
         <input type="text" class="inputName" id="player2" dir="rtl" maxlength="10" onChange="handleChange()">
-        <label>נישום ב</label>
+        <label class="label1">נישום ב</label>
         
         <input type="text" class="inputName" id="player1" dir="rtl" maxlength="10" onChange="handleChange()">
-        <label>נישום א</label>
+        <label class="label1">נישום א</label>
         
     </div>
 
@@ -128,7 +139,7 @@
 
     <div class="container5" dir="rtl">
     
-    <label>שם משתמש</label> 
+    <label class="label1">שם משתמש</label> 
     <input type="text" class="inputUser" id="userName" dir="rtl" maxlength="15" onChange="handleChange()">
         
  
@@ -140,7 +151,7 @@
     <span></span>
     <span></span>
     
-    <label>קוד הפעלה</label>  
+    <label class="label1">קוד הפעלה</label>  
     <input type="number" class="inputUser" min="0" max="999999" id="startCode" dir="rtl" onChange="handleChange()">
  
     </div>

@@ -25,6 +25,11 @@ var subjectQuestsCntr = 0;
 var questsIdArr = []; 
 var firstTimeFlag = true;
 
+var totalQuests;     //TOTAL QUESTIONS IN QUIZ (3, 5, 5, 10)   date 30/11/2026
+var totalQuestsCntr = 0; //COUNTER FOR TOTAL QUEST IN SHORT QUIZ GAME
+var correctAnsCntr = 0; //COUNTER FOR TOTAL CORRECT ANSWERS IN SHORT QUIZ GAME;
+var questChances; //TEST 03/12/2026
+
 var fileIsOpenFlag = false;
 var stageWasStarted = false;
 
@@ -53,6 +58,7 @@ var playersRevenue = [8,6,4,2];
 var playersFinalProfit = [0,0,0,0];
 
 var gameType;
+var quizType;
 var exposeLevel;
 var selary;
 var currency;
@@ -154,10 +160,22 @@ document.addEventListener("keydown", function(event) {
    if(wrightAnswer === false)
    {
      if(wrongLetCnt<4)
+     {
      	wrongLetCnt++;
+        questChances--;
+     }
 
      questionPoints = pointsArr[wrongLetCnt];
-     document.querySelector("#questPoints").innerHTML = questionPoints;
+     
+     if(quizType === '0')
+     {
+     	document.querySelector("#questPoints").innerHTML = questionPoints;
+     }
+     else
+     {
+        document.querySelector("#questPoints").innerHTML = questChances;
+     }
+
      handleWrongAns(wrongLetCnt);
 
      if(wrongLetCnt >= 4)
@@ -227,10 +245,23 @@ for(var i=0; i<numberOfKeyButtons; i++)
    if(wrightAnswer === false)
    {
      if(wrongLetCnt<4)
+     {
      	wrongLetCnt++;
+        questChances--;
+
+     }
 
      questionPoints = pointsArr[wrongLetCnt];
-     document.querySelector("#questPoints").innerHTML = questionPoints;
+     
+     if(quizType === '0')
+     {
+     	document.querySelector("#questPoints").innerHTML = questionPoints;
+     }
+     else
+     {
+        document.querySelector("#questPoints").innerHTML = questChances;
+     }
+
      handleWrongAns(wrongLetCnt);
 
      if(wrongLetCnt >= 4)
@@ -298,17 +329,37 @@ function wrightAnswerProces(currentAnsText)
         }
        
        
-       playersPoints[curPlayer] = playersPoints[curPlayer] + pointsArr[wrongLetCnt];
-       playersRevenue[curPlayer] = playersRevenue[curPlayer] + (pointsArr[wrongLetCnt] * selary);               
+       if(quizType != '0')
+       {
+          correctAnsCntr++ ;              
+       }
 
-       var playerInfo = playersProf[curPlayer] + " " + playersRevenue[curPlayer] + " " + currency;
-       idNum = curPlayer + 1;
-       var playerId = "#player" + idNum;
-       document.querySelector(playerId).innerHTML = playerInfo;   
-             
-       document.querySelector("#questPoints").innerHTML = 0;
-       document.querySelector("#totalPoints").innerHTML = playersPoints[curPlayer];
-       document.querySelector("#totalRevenue").innerHTML = playersRevenue[curPlayer] + " " + currency;             
+       if(quizType === '0')
+       {
+          playersPoints[curPlayer] = playersPoints[curPlayer] + pointsArr[wrongLetCnt];
+          playersRevenue[curPlayer] = playersRevenue[curPlayer] + (pointsArr[wrongLetCnt] * selary);               
+
+          var playerInfo = playersProf[curPlayer] + " " + playersRevenue[curPlayer] + " " + currency;
+          idNum = curPlayer + 1;
+          var playerId = "#player" + idNum;
+          document.querySelector(playerId).innerHTML = playerInfo;   
+       }
+       
+       if(quizType === '0')
+       {      
+          document.querySelector("#questPoints").innerHTML = 0;
+          document.querySelector("#totalPoints").innerHTML = playersPoints[curPlayer];
+          document.querySelector("#totalRevenue").innerHTML = playersRevenue[curPlayer] + " " + currency;             
+       }
+       else
+       {
+          
+          document.querySelector("#questPoints").innerHTML = "";     //TEST 03/12/2026
+          document.querySelector("#totalPoints").innerHTML = correctAnsCntr + ' / ' + totalQuestsCntr;  
+          document.querySelector("#totalRevenue").innerHTML = Math.floor(correctAnsCntr / totalQuests * 100) + '%';  
+
+
+       }
 
        setTimeout(function(){greenContinueElement();}, 2500);
        questionWrightAnswer = true;      
@@ -494,7 +545,7 @@ function nextWord()
    makeSound("page");
    
   
-   if(subjectCntr >= 12)
+   if(subjectCntr >= 12 || totalQuestsCntr >= totalQuests)
    {   
        setTimeout(function(){secondStage();}, 1000);
        return;
@@ -509,16 +560,26 @@ function nextWord()
 
    clearOldData();
    
-   var newLine = getNewWordBySubject(subjectArr[subjectCntr], questsLevel);
-   subjectQuestsCntr++;
-
-   if(subjectQuestsCntr === questsInSubject)
+   if(quizType === '0')
    {
-       subjectCntr++;
-       subjectQuestsCntr = 0;   
-   }
 
+   	var newLine = getNewWordBySubject(subjectArr[subjectCntr], questsLevel);
+   	subjectQuestsCntr++;
 
+   	if(subjectQuestsCntr === questsInSubject)
+   	{
+       	   subjectCntr++;
+           subjectQuestsCntr = 0;   
+   	}
+
+    }
+    else
+    {
+
+        var newLine = getNewWord(questsLevel);
+        totalQuestsCntr++ ;
+       
+    }
    
    curLine = newLine;      // curLine is global variable of newLine;
 
@@ -577,18 +638,140 @@ function clearOldData()
    questionWrightAnswer = false;
    wrightAnswerFlag = false;
    wrongLetCnt = 0;   //zerroing wrog letter counter
+   questChances = 4;  //TEST 03/12/2026
 
 }
 
 
 
 
-function getNewWordBySubject(subject, level)
+function getNewWord(level)
 {
+   
+   var baseStep = 50;
 
    var curShortQuest = Math.floor(Math.random() * myLines.length) + questsVar;
-   var stepSize = 30 + Math.floor(Math.random() * 20);
+   var stepSize = baseStep + Math.floor(Math.random() * 20);
    
+
+   if (level === "1333")
+   {
+
+      var counter = 0;
+    
+      while(counter++ < 1000)
+      {
+      
+         curShortQuest = curShortQuest  + stepSize;
+         curShortQuest = curShortQuest % myLines.length;
+
+         var newLine = myLines[curShortQuest];
+      
+         var curId = readItemFromLine(0, newLine);
+         var curLevel = readItemFromLine(1, newLine);
+
+         if(curLevel === "1332" || curLevel === "1333")   
+            if(!checkQuestId(curId))
+            {
+               questsIdArr.push(curId);
+               return newLine;
+            }      
+
+        }
+
+    }
+
+
+   var counter = 0;
+    
+   while(counter++ < 1000)
+   {
+      
+      curShortQuest = curShortQuest  + stepSize;
+      curShortQuest = curShortQuest % myLines.length;
+
+      var newLine = myLines[curShortQuest];
+      
+      var curId = readItemFromLine(0, newLine);
+      var curLevel = readItemFromLine(1, newLine);
+
+      if(curLevel === level)   
+         if(!checkQuestId(curId))
+         {
+          questsIdArr.push(curId);
+          return newLine;
+         }
+      
+
+    }
+
+   counter = 0;
+   
+    while(counter++ < 500)
+   {
+
+      curShortQuest = curShortQuest  + stepSize + counter;
+      curShortQuest = curShortQuest % myLines.length;      
+
+      var newLine = myLines[curShortQuest];
+      
+      var curId = readItemFromLine(0, newLine);
+      var curLevel = readItemFromLine(1, newLine);
+
+      if(curLevel === "1332")
+          if(!checkQuestId(curId))
+          {
+           questsIdArr.push(curId);
+           return newLine;
+          }
+       
+
+    }
+
+
+}
+
+
+
+
+
+function getNewWordBySubject(subject, level)
+{
+   
+   var baseStep = 50;
+
+   var curShortQuest = Math.floor(Math.random() * myLines.length) + questsVar;
+   var stepSize = baseStep + Math.floor(Math.random() * 20);
+   
+
+   if (level === "1333")
+   {
+
+      var counter = 0;
+    
+      while(counter++ < 1000)
+      {
+      
+         curShortQuest = curShortQuest  + stepSize;
+         curShortQuest = curShortQuest % myLines.length;
+
+         var newLine = myLines[curShortQuest];
+      
+         var curId = readItemFromLine(0, newLine);
+         var curSubject = readItemFromLine(2, newLine);
+         var curLevel = readItemFromLine(1, newLine);
+
+         if(curSubject === subject && (curLevel === "1332" || curLevel === "1333"))   
+            if(!checkQuestId(curId))
+            {
+               questsIdArr.push(curId);
+               return newLine;
+            }      
+
+        }
+
+    }
+
 
    var counter = 0;
     
@@ -646,35 +829,25 @@ function getNewWordBySubject(subject, level)
 
 
 
+
+
 /*
 function getNewWordBySubject(subject, level)
 {
 
-   var variationPar = 0;
-   var randomGimatric = randomizeSumForQuestions();
-
-   if(questsVar%9 === 0)
-      variationPar = 0;
-   else if (questsVar%7 === 0)
-      variationPar = questsVar;
-   else if (questsVar%5 === 0)
-      variationPar = randomGimatric;
-   else if (questsVar%3 === 0)
-      variationPar = randomGimatric + questsVar;
-   else
-      variationPar = randomGimatric + questsVar + subjectCntr + subjectQuestsCntr;
+   var curShortQuest = Math.floor(Math.random() * myLines.length) + questsVar;
+   var stepSize = 30 + Math.floor(Math.random() * 20);
    
 
    var counter = 0;
     
-   while(counter++ < 2000)
+   while(counter++ < 1000)
    {
       
-      var randomNum = Math.floor(Math.random() * myLines.length) + variationPar + counter;   
+      curShortQuest = curShortQuest  + stepSize;
+      curShortQuest = curShortQuest % myLines.length;
 
-      randomNum = randomNum % myLines.length;      
-
-      var newLine = myLines[randomNum];
+      var newLine = myLines[curShortQuest];
       
       var curId = readItemFromLine(0, newLine);
       var curSubject = readItemFromLine(2, newLine);
@@ -692,14 +865,13 @@ function getNewWordBySubject(subject, level)
 
    counter = 0;
    
-    while(counter++ < 2000)
+    while(counter++ < 500)
    {
 
-      var randomNum = Math.floor(Math.random() * myLines.length) + variationPar + counter;         
-      
-      randomNum = randomNum % myLines.length;      
+      curShortQuest = curShortQuest  + stepSize + counter;
+      curShortQuest = curShortQuest % myLines.length;      
 
-      var newLine = myLines[randomNum];
+      var newLine = myLines[curShortQuest];
       
       var curId = readItemFromLine(0, newLine);
       var curSubject = readItemFromLine(2, newLine);
@@ -718,6 +890,7 @@ function getNewWordBySubject(subject, level)
 
 }
 */
+
 
 
 
@@ -866,11 +1039,164 @@ function checkQuestId(curId)
 function displayQuestionInformation(newLine)
 {
  
+  if(quizType === '0')
+  {
+      var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
+      var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
+      var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
+      var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+
+      document.querySelector("#player1").innerHTML = player1Info;   
+      document.querySelector("#player2").innerHTML = player2Info;   
+      document.querySelector("#player3").innerHTML = player3Info;   
+      document.querySelector("#player4").innerHTML = player4Info; 
+
+
+      switch(curPlayer)
+      {
+         case 0:
+         playerId = "#player1";
+         lastPlayerId = "#player4";
+         break;
+
+         case 1:
+         playerId = "#player2";
+         lastPlayerId = "#player1";
+         break;
+
+         case 2:
+         playerId = "#player3";
+         lastPlayerId = "#player2";
+         break;
+
+         case 3:
+         playerId = "#player4";
+         lastPlayerId = "#player3";
+         break;
+
+      }
+   
+      document.querySelector(playerId).style.backgroundColor = "#708871";
+      document.querySelector(lastPlayerId).style.backgroundColor = "#CBE2B5";
+      document.querySelector(playerId).style.color = "#fff";    
+      document.querySelector(lastPlayerId).style.color = "#000";    
+   
+      questionPoints = pointsArr[wrongLetCnt];    // Set points for maximum - 12 pt
   
-   var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
-   var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
-   var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
-   var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+      document.querySelector("#stage").innerHTML = "הפדיון";
+      document.querySelector("#continue").innerHTML = "המשך";     
+      document.querySelector("#profession").innerHTML = playersProf[curPlayer];   
+      document.querySelector("#questPoints").innerHTML = questionPoints;
+      document.querySelector("#totalPoints").innerHTML = playersPoints[curPlayer];      
+      document.querySelector("#totalRevenue").innerHTML = playersRevenue[curPlayer] + " " + currency;      
+  
+      var subject = readItemFromLine(2, newLine);
+      var group = readItemFromLine(5, newLine);
+      var questIdNum = readItemFromLine(0, newLine);
+
+      document.querySelector("#subject").innerHTML = readSubjectName(subject);
+      document.querySelector("#group").innerHTML = group;
+      document.querySelector("#questIdNum").innerHTML = "ID_" + questIdNum + " T_" + myLines.length;
+   }
+   else
+   {
+      
+      document.querySelector("#player1").style.backgroundColor = "#708871";
+      document.querySelector("#player1").style.color = "#fff";    
+      
+      var player1Info = "שאלון אישי לנישום";
+      var player2Info = "";
+      var player3Info = "";
+      var player4Info = "";
+
+      document.querySelector("#player1").innerHTML = player1Info;   
+      document.querySelector("#player2").innerHTML = player2Info;   
+      document.querySelector("#player3").innerHTML = player3Info;   
+      document.querySelector("#player4").innerHTML = player4Info;
+
+      switch(quizType)
+      {
+         case '1':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 3";
+         break;
+
+         case '2':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 4";
+         break;
+         
+         case '3':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 5";
+         break;
+ 
+         case '4':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 10";
+         break;
+
+         case '5':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 20";
+         break;
+
+         case '6':
+         document.querySelector("#stage").innerHTML = "ארץ עיר - 20";
+         break;
+      
+      }
+
+      document.querySelector("#continue").innerHTML = "המשך";     
+         
+      var subject = readItemFromLine(2, newLine);
+      var group = readItemFromLine(5, newLine);
+      var questIdNum = readItemFromLine(0, newLine);
+
+      document.querySelector("#subject").innerHTML = readSubjectName(subject);
+      document.querySelector("#group").innerHTML = group;
+      document.querySelector("#questIdNum").innerHTML = "ID_" + questIdNum + " T_" + myLines.length;
+
+      document.querySelector("#profession").innerHTML = "";   
+      document.querySelector("#questPoints").innerHTML = "";
+      document.querySelector("#totalPoints").innerHTML = "";      
+
+      document.querySelector("#stageName").innerHTML = "שאלון";     //TEST 02/12/2026 
+      document.querySelector("#professionName").innerHTML = "";     //TEST 02/12/2026 
+      document.querySelector("#salName").innerHTML = "צ'אנסים";     //TEST 02/12/2026 
+      document.querySelector("#pointsName").innerHTML = "סטטוס";     //TEST 02/12/2026 
+      document.querySelector("#revenueName").innerHTML = "ציון";     //TEST 02/12/2026 
+      
+      document.querySelector("#questPoints").innerHTML = questChances;     //TEST 03/12/2026
+      document.querySelector("#totalPoints").innerHTML = correctAnsCntr + ' / ' + totalQuestsCntr;  
+      document.querySelector("#totalRevenue").innerHTML = Math.floor(correctAnsCntr / totalQuests * 100) + '%';  
+      
+
+   }
+      
+      
+  
+   
+}
+
+
+
+
+
+
+/*
+function displayQuestionInformation(newLine)
+{
+ 
+   if(quizType === '0')
+   {
+      var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
+      var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
+      var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
+      var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+   }
+   else
+   {
+      var player1Info = "";
+      var player2Info = "";
+      var player3Info = "";
+      var player4Info = "";
+   }
 
    document.querySelector("#player1").innerHTML = player1Info;   
    document.querySelector("#player2").innerHTML = player2Info;   
@@ -925,23 +1251,88 @@ function displayQuestionInformation(newLine)
    document.querySelector("#questIdNum").innerHTML = "ID_" + questIdNum + " T_" + myLines.length;
    
 }
+*/
+
 
 
 function displayPlayersInfo()
 {
    
-   var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
-   var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
-   var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
-   var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+   if(quizType === '0')
+   {
+      var player1Info = playersProf[0] + " " + playersRevenue[0] + " " + currency;
+      var player2Info = playersProf[1] + " " + playersRevenue[1] + " " + currency;
+      var player3Info = playersProf[2] + " " + playersRevenue[2] + " " + currency;
+      var player4Info = playersProf[3] + " " + playersRevenue[3] + " " + currency;
+   }
+   else
+   {
+     
+      document.querySelector("#player1").style.backgroundColor = "#708871";
+      document.querySelector("#player1").style.color = "#fff";  
+
+      var player1Info = "שאלון אישי לנישום";
+      var player2Info = "";
+      var player3Info = "";
+      var player4Info = "";
+
+   }
    
    document.querySelector("#player1").innerHTML = player1Info;   
    document.querySelector("#player2").innerHTML = player2Info;   
    document.querySelector("#player3").innerHTML = player3Info;   
    document.querySelector("#player4").innerHTML = player4Info; 
 
-   document.querySelector("#stage").innerHTML = "הפדיון"; 
+   if(quizType === '0')
+   {
 
+      document.querySelector("#stage").innerHTML = "הפדיון"; 
+
+   }
+   else
+   {
+      
+      switch(quizType)
+      {
+         case '1':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 3";
+         break;
+
+         case '2':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 4";
+         break;
+         
+         case '3':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 5";
+         break;
+ 
+         case '4':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 10";
+         break;
+
+         case '5':
+         document.querySelector("#stage").innerHTML = "ארץ עיר  - 20";
+         break;
+
+         case '6':
+         document.querySelector("#stage").innerHTML = "ארץ עיר - 20";
+         break;
+      
+      } 
+
+      document.querySelector("#profession").innerHTML = "";   
+      document.querySelector("#questPoints").innerHTML = "";
+      document.querySelector("#totalPoints").innerHTML = "";      
+
+      document.querySelector("#stageName").innerHTML = "שאלון"; 
+      document.querySelector("#professionName").innerHTML = ""; 
+      document.querySelector("#salName").innerHTML = "צ'אנסים"; 
+      document.querySelector("#pointsName").innerHTML = "סטטוס";    
+      document.querySelector("#revenueName").innerHTML = "ציון";  
+
+
+
+   }
     
 }
 
@@ -2401,8 +2792,88 @@ function checkPosition(type, playersRevArr)
 
 function secondStage()
 {
+  
+  if(quizType === '0')
+  {
+     //var annonce = 'שלב "הפדיון" הסתיים.' + '\n\n' + '"השלב הבא - "פקיד השומה.';
+     
+     var annonce = 'שלב "הפדיון" הסתיים.' + '\n\n' + 'השלב הבא - "פקיד השומה" .';
+     alert(annonce);
 
-  var annonce = 'שלב "הפדיון" הסתיים.' + '\n' + '"השלב הבא - "פקיד השומה';
+     localStorage.setItem('revenue1', playersRevenue[0]);
+     localStorage.setItem('revenue2', playersRevenue[1]);
+     localStorage.setItem('revenue3', playersRevenue[2]);
+     localStorage.setItem('revenue4', playersRevenue[3]);
+
+     localStorage.setItem('gameType', gameType);
+     localStorage.setItem('currency', currency);
+
+     checkPosition(1, playersRevenue);  
+     localStorage.setItem('pkidHashuma', playersProf[pkidHashumaPos]);
+
+     window.location.href = 'pkidhashuma.html';
+
+
+     localStorage.setItem('revenue1', playersRevenue[0]);
+     localStorage.setItem('revenue2', playersRevenue[1]);
+     localStorage.setItem('revenue3', playersRevenue[2]);
+     localStorage.setItem('revenue4', playersRevenue[3]);
+
+     localStorage.setItem('gameType', gameType);
+     localStorage.setItem('currency', currency);
+
+     checkPosition(1, playersRevenue);  
+     localStorage.setItem('yoetsHamas', playersProf[yoetsHamasPos]);
+
+     window.location.href = 'yoetshamas.html';
+
+
+  
+     localStorage.setItem('player1', playersProf[0]);
+     localStorage.setItem('player2', playersProf[1]);
+     localStorage.setItem('player3', playersProf[2]);
+     localStorage.setItem('player4', playersProf[3]);
+
+     localStorage.setItem('points1', playersPoints[0]);
+     localStorage.setItem('points2', playersPoints[1]);
+     localStorage.setItem('points3', playersPoints[2]);
+     localStorage.setItem('points4', playersPoints[3]);
+  
+     localStorage.setItem('gameType', gameType);
+     localStorage.setItem('currency', currency);
+     localStorage.setItem('selary', selary);
+     localStorage.setItem('questsVar', questsVar);   
+     localStorage.setItem('fileName', fileName);
+
+     window.location.href = 'stage2.html';
+
+  
+     window.open("./teabreak.html","_self");         
+   } 
+   else
+   {
+         
+     var successRate = Math.floor(correctAnsCntr / totalQuests * 100) ;
+     var annonce = 'שאלון ארץ עיר - ' + totalQuests + ' הסתיים.' + '\n\n' + 'שיעור ההצלחה שלך הוא ' + successRate + '% .'  ;
+     alert(annonce);     
+
+     
+     window.open("./index.html","_self"); //TEST
+ 
+   }
+
+}
+
+
+
+
+
+
+/*
+function secondStage()
+{
+
+  var annonce = 'שלב "הפדיון" הסתיים.' + '\n\n' + '"השלב הבא - "פקיד השומה.';
   alert(annonce);
 
   localStorage.setItem('revenue1', playersRevenue[0]);
@@ -2456,13 +2927,127 @@ function secondStage()
   window.open("./teabreak.html","_self");         
 
 }
+*/
+
+
+
+function quizSecondStage()
+{
+
+    
+  localStorage.setItem('gameType', gameType);
+  localStorage.setItem('quizType', quizType);
+  localStorage.setItem('questsVar', questsVar);   
+  localStorage.setItem('fileName', fileName);
+
+  window.location.href = 'stage2.html';
+
+  
+  window.open("./stage2.html","_self");         
+
+}
 
 
 
 
 
+function buildGameStructure()
+{
+   
+   if(quizType === '0')
+   {
+   	switch(gameType)
+   	{   
+      	   case '0':
+      	   questsInSubject = 1;
+           questsLevel = "1331";
+           break;
+
+           case '1':
+           questsInSubject = 1;
+           questsLevel = "1332";
+           break;
+
+           case '2':
+           questsInSubject = 2;
+           questsLevel = "1332";
+           break;
+
+           case '3':
+           questsInSubject = 4;
+           questsLevel = "1332";
+           break;
+
+           case '4':
+           questsInSubject = 4;
+           questsLevel = "1333";  //date 25/11/2026
+           break;
+         
+   	}
+
+   }
+   else
+   {
+   
+       switch(quizType)
+   	{   
+      	   case '1':
+           totalQuests = 3;
+           questsLevel = "1332";
+           break;
+
+           case '2':
+           totalQuests = 4;
+           questsLevel = "1332";
+           break;
+           
+           case '3':
+           totalQuests = 5;
+           questsLevel = "1332";
+           break;
+
+           case '4':
+           totalQuests = 10;
+           questsLevel = "1332";
+           break;
+
+           case '5':
+           totalQuests = 20;
+           questsLevel = "1332";
+           break;
+
+           case '6':
+           totalQuests = 20;
+           questsLevel = "1333";
+           break;
+
+           case '7':
+           quizSecondStage();
+           break;
+
+           case '8':
+           quizSecondStage();
+           break;
+
+           case '9':
+           quizSecondStage();
+           break;
+           
+           case '10':
+           quizSecondStage();
+           break;
+         
+         }
+
+   }
+    
+
+}
 
 
+
+
+/*
 function buildGameStructure()
 {
    switch(gameType)
@@ -2486,12 +3071,17 @@ function buildGameStructure()
       questsInSubject = 4;
       questsLevel = "1332";
       break;
+
+      case '4':
+      questsInSubject = 4;
+      questsLevel = "1333";  //date 25/11/2026
+      break;
       
    
    }
 
 }
-
+*/
 
 
 
@@ -2581,6 +3171,7 @@ function retrieveDataFromStartJSfile()
 
       
     gameType = localStorage.getItem('gameType');
+    quizType = localStorage.getItem('quizType');
     exposeLevel = localStorage.getItem('exposeLevel') * 1;
     selary = localStorage.getItem('selary');
     currency = localStorage.getItem('currency');

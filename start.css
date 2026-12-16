@@ -59,7 +59,7 @@
 
    border: 5px solid white;
 
-   background-color: indianred;
+   background-color: #970E0E;
    color: white;   
 
    margin-top: 0%;
@@ -123,6 +123,23 @@
    margin-bottom: 2%; 
   
 }
+
+
+.container9  {
+   display: flex;
+   align-items: center;   
+   justify-content: center;
+   gap: 1rem;
+ 
+   font-family: serif;
+   font-weight: 200;
+   font-style: normal;
+
+   
+   
+  
+}
+
 
 
 
@@ -229,6 +246,16 @@ footer  {
    font-weight: 500;
    color: skyblue;
 }
+
+.label1  {
+
+ font-size: 1.6rem;
+ font-weight: 900;
+ color: #6B1313;
+ 
+}
+
+
 
 
 .inputName {
